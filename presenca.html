@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f2b24">
+<title>Entrada | Riquezas do Alto</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#173d33; --verde2:#0f2b24; --laranja:#e0663a; --creme:#efe7d6; color-scheme:dark; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; min-height:100vh; font:17px/1.5 Barlow, Arial, sans-serif; color:var(--creme); background:var(--verde2); }
+  main { max-width:480px; margin:0 auto; padding:16px; }
+  h1 { font-family:"Playfair Display", Georgia, serif; font-weight:800; font-size:30px; line-height:1.1; margin:8px 0 4px; }
+  .sub { color:var(--laranja); font-weight:700; margin:0 0 16px; }
+  label { display:block; font-weight:700; margin:12px 0 6px; }
+  input { width:100%; padding:12px; font-size:18px; border-radius:8px; border:1px solid #3c6357; background:#fff; color:#111; }
+  button { width:100%; margin-top:12px; padding:14px; border:0; border-radius:8px; background:var(--laranja); color:#fff;
+    font-size:18px; font-weight:700; cursor:pointer; }
+  button.sec { background:transparent; border:2px solid var(--laranja); color:var(--creme); font-size:16px; padding:10px; }
+  button:focus-visible, input:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+  #leitor { margin-top:12px; border-radius:10px; overflow:hidden; background:#000; }
+  #resultado { margin-top:16px; padding:18px; border-radius:10px; font-size:20px; line-height:1.3; min-height:1em; }
+  #resultado:empty { display:none; }
+  .ok { background:#1f7a3f; color:#fff; } .aviso { background:#e0a93a; color:#1a1a1a; } .erro { background:#b3261e; color:#fff; }
+  #resultado b { display:block; font-size:26px; margin-bottom:4px; }
+  .contador { margin-top:12px; font-size:16px; opacity:.9; }
+  .linha { display:flex; gap:8px; align-items:end; } .linha > div { flex:1; } .linha button { width:auto; padding:12px 16px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lista de presença</h1>
+  <p class="sub">Seminário Riquezas do Alto · entrada</p>
+
+  <section id="telaSenha">
+    <label for="senha">Senha da equipe</label>
+    <input id="senha" type="password" inputmode="numeric" autocomplete="off">
+    <button id="entrar">Entrar</button>
+  </section>
+
+  <section id="telaLeitor" hidden>
+    <button id="ler">Ler QR Code do ingresso</button>
+    <div id="leitor"></div>
+    <div class="linha">
+      <div>
+        <label for="manual">Ou digite o código</label>
+        <input id="manual" placeholder="RA-XXXXXXXX" autocapitalize="characters" autocomplete="off">
+      </div>
+      <button id="conferir" class="sec">Conferir</button>
+    </div>
+    <div id="resultado" role="status" aria-live="assertive"></div>
+    <p class="contador" id="contador"></p>
+    <button id="sair" class="sec">Trocar senha</button>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+{
+  const SCRIPT = 'https://script.google.com/macros/s/AKfycbzO9iyyZsINlR1_4TKvyGtUFxS3HsZWpQXaN5yduAwEFnPiCL9LOfRYuqpuN2tUPHP6Dw/exec';
+  const $ = id => document.getElementById(id);
+  const guardar = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+  const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  let senha = ler('senhaEquipe');
+  let leitor = null, ocupado = false, ultimo = '', ultimoEm = 0;
+
+  const mostrar = (classe, titulo, texto) => {
+    const r = $('resultado');
+    r.className = classe;
+    r.replaceChildren();
+    const b = document.createElement('b'); b.textContent = titulo; r.append(b, texto || '');
+    if (navigator.vibrate) navigator.vibrate(classe === 'ok' ? 120 : [80, 60, 80]);
+  };
+  const telas = () => { $('telaSenha').hidden = !!senha; $('telaLeitor').hidden = !senha; };
+
+  async function conferir(texto) {
+    const codigo = String(texto || '').trim().toUpperCase();
+    if (!/^RA-[0-9A-F]{8}$/.test(codigo)) return mostrar('erro', 'QR Code inválido', 'Este não é um ingresso do seminário.');
+    // a câmera lê o mesmo QR várias vezes por segundo: ignora repetição em 4 s
+    if (ocupado || (codigo === ultimo && Date.now() - ultimoEm < 4000)) return;
+    ocupado = true; ultimo = codigo; ultimoEm = Date.now();
+    mostrar('aviso', 'Conferindo...', codigo);
+    try {
+      const r = await (await fetch(SCRIPT, { method: 'POST', body: JSON.stringify({ acao: 'presenca', senha, codigo }) })).json();
+      if (r.ok && !r.jaEntrou) mostrar('ok', '✔ ' + r.nome, 'Entrada registrada (' + r.dia + ').');
+      else if (r.ok) mostrar('aviso', 'Já entrou: ' + r.nome, (r.quando || 'Presença já marcada') + ' · ' + r.dia + '.');
+      else if (r.erro === 'senha') { senha = null; guardar('senhaEquipe', null); telas(); parar(); mostrar('erro', 'Senha errada', ''); }
+      else mostrar('erro', 'Ingresso não encontrado', codigo + ' não está na lista de pagamentos conferidos.');
+      if (r.ok) $('contador').textContent = 'Presentes no dia ' + r.dia + ': ' + r.presentes;
+    } catch {
+      mostrar('erro', 'Sem conexão', 'Não deu para conferir. Tente de novo ou anote o código ' + codigo + '.');
+    } finally { ocupado = false; }
+  }
+
+  function parar() { if (leitor) { leitor.stop().catch(() => {}); leitor = null; $('ler').textContent = 'Ler QR Code do ingresso'; } }
+
+  $('entrar').addEventListener('click', () => {
+    const s = $('senha').value.trim();
+    if (!s) return;
+    senha = s; guardar('senhaEquipe', s); $('senha').value = ''; telas();
+  });
+  $('senha').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
+  $('sair').addEventListener('click', () => { senha = null; guardar('senhaEquipe', null); parar(); telas(); });
+  $('conferir').addEventListener('click', () => { ultimo = ''; conferir($('manual').value); });
+  $('manual').addEventListener('keydown', e => { if (e.key === 'Enter') $('conferir').click(); });
+  $('ler').addEventListener('click', async () => {
+    if (leitor) return parar();
+    if (!window.Html5Qrcode) return mostrar('erro', 'Leitor não carregou', 'Confira a internet e recarregue a página, ou digite o código.');
+    leitor = new Html5Qrcode('leitor');
+    try {
+      await leitor.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, t => conferir(t), () => {});
+      $('ler').textContent = 'Parar câmera';
+    } catch {
+      leitor = null;
+      mostrar('erro', 'Câmera bloqueada', 'Permita o uso da câmera para este site, ou digite o código.');
+    }
+  });
+  telas();
+}
+</script>
+</body>
+</html>
