@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inscrição | Seminário Riquezas do Alto</title>
+<meta name="claude:search" content="Página de inscrição do Seminário Riquezas do Alto, em 7 e 8 de janeiro, na Igreja Videira de Cerejeiras. A pessoa copia a chave Pix, faz o pagamento de R$ 50,00, preenche nome, WhatsApp e cidade e abre o WhatsApp com a mensagem pronta para enviar o comprovante. Cartaz verde e laranja ao lado do formulário no computador e no topo no celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#173d33; --verde2:#0f2b24; --laranja:#e0663a; --creme:#efe7d6; color-scheme:dark; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; font-family:Barlow, Arial, Helvetica, sans-serif; font-size:16px; color:var(--creme);
+    background:radial-gradient(ellipse at 30% 20%, #1f5244 0%, var(--verde2) 60%) fixed var(--verde2); min-height:100vh; }
+  main { max-width:1040px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); }
+  .cartaz img { width:100%; display:block; }
+  .card { padding:24px 20px 40px; }
+  @media (min-width:820px) {
+    main { grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:48px; padding:48px 24px; align-items:start; }
+    .cartaz { position:sticky; top:24px; }
+    .cartaz img { border-radius:10px; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+    .card { padding:8px 0 0; max-width:500px; }
+  }
+  h1 { font-family:"Playfair Display", Georgia, serif; font-weight:800; font-size:clamp(32px,5vw,44px); line-height:1.05; margin:0 0 8px; }
+  .sub { color:var(--laranja); font-weight:700; font-size:16px; margin:0 0 20px; }
+  ul { padding-left:18px; margin:0 0 20px; line-height:1.55; font-size:16px; }
+  label { display:block; font-size:14px; margin:14px 0 6px; font-weight:bold; }
+  input[type=text], input[type=tel] { width:100%; padding:12px; border-radius:8px; border:1px solid #3c6357; background:#fff; color:#111; font-size:16px; }
+  .opcoes label { font-weight:normal; display:flex; gap:8px; align-items:center; margin:6px 0; }
+  button, .btn { display:block; text-align:center; text-decoration:none; width:100%; margin-top:20px; padding:14px; border:0; border-radius:8px; background:var(--laranja); color:#fff; font-size:17px; font-weight:bold; cursor:pointer; }
+  .passos { background:rgba(0,0,0,.2); border-left:3px solid var(--laranja); padding:10px 12px; font-size:14px; line-height:1.5; margin-top:16px; }
+  .pix { background:rgba(0,0,0,.25); border:1px dashed var(--laranja); border-radius:8px; padding:12px; font-size:14px; line-height:1.6; }
+  #pix { display:block; font-weight:bold; font-size:16px; color:#fff; overflow-wrap:anywhere; }
+  button.sec { margin-top:10px; padding:10px; font-size:15px; background:transparent; border:2px solid var(--laranja); color:var(--creme); }
+  .erro { color:#ffb199; font-size:13px; min-height:1em; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="cartaz"><img src="cartaz.jpg" alt="Cartaz do Seminário Riquezas do Alto com o Pr. Washington Silva"></div>
+  <div class="card">
+    <h1>Faça sua inscrição</h1>
+    <p class="sub">Seminário Riquezas do Alto · 7 e 8 de janeiro · R$ 50,00</p>
+    <ul>
+      <li><b>Quinta (07/01), 19h</b> – início do seminário</li>
+      <li><b>Sexta (08/01), 9h às 11h45</b> – encontro para empreendedores e quem deseja empreender</li>
+      <li><b>Sexta (08/01), 19h</b> – programação noturna</li>
+      <li>Local: Prédio da Igreja Videira de Cerejeiras</li>
+    </ul>
+
+    <div class="pix">
+      <b>1. Faça o Pix de R$ 50,00</b><br>
+      Chave Pix (e-mail):<span id="pix">videiracerejeiras1@gmail.com</span>
+      <button type="button" id="copiar" class="sec">Copiar chave Pix</button>
+    </div>
+    <p style="margin:16px 0 0;font-weight:bold">2. Preencha seus dados e envie o comprovante</p>
+
+    <form id="f" novalidate>
+      <label for="nome">Nome completo</label>
+      <input id="nome" type="text" autocomplete="name" required>
+
+      <label for="tel">WhatsApp (com DDD)</label>
+      <input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="(69) 9 0000-0000" required>
+
+      <label for="cidade">Cidade</label>
+      <input id="cidade" type="text" autocomplete="address-level2">
+
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend style="font-size:14px;font-weight:bold;margin-top:14px">Vai participar do encontro para empreendedores e quem deseja empreender (sexta de manhã)?</legend>
+        <div class="opcoes">
+          <label><input type="radio" id="emp-sim" name="emp" value="Sim" required> Sim</label>
+          <label><input type="radio" id="emp-nao" name="emp" value="Não"> Não</label>
+        </div>
+      </fieldset>
+
+      <a id="enviar" class="btn" href="https://api.whatsapp.com/send?phone=5569993956311" target="_blank" rel="noopener">Fazer inscrição e enviar comprovante</a>
+      <p class="erro" id="erro" role="alert"></p>
+    </form>
+
+    <div class="passos">
+      Ao tocar no botão, o WhatsApp abre com seus dados já escritos.
+      <b>Envie a mensagem e anexe o comprovante do pagamento de R$ 50,00.</b>
+      Sua vaga é confirmada pela equipe após a conferência.
+    </div>
+  </div>
+</main>
+<script>
+{
+  const WHATS = '5569993956311';
+  const PLANILHA = ''; // link do App da Web do Google Apps Script (planilha-google/Codigo.gs)
+  let enviando = false;
+  const $ = id => document.getElementById(id);
+  $('copiar').addEventListener('click', async e => {
+    try { await navigator.clipboard.writeText($('pix').textContent); e.target.textContent = 'Chave copiada!'; }
+    catch { getSelection().selectAllChildren($('pix')); e.target.textContent = 'Toque e segure na chave para copiar'; }
+  });
+  const dados = () => {
+    const emp = document.querySelector('input[name=emp]:checked');
+    return { nome: $('nome').value.trim(), tel: $('tel').value.trim(), cidade: $('cidade').value.trim(), emp: emp && emp.value };
+  };
+  const montar = () => {
+    const d = dados();
+    const msg = 'Olá! Quero fazer a minha inscrição do seminário Riquezas do Alto.\n\n'
+      + '*Nome:* ' + d.nome + '\n*WhatsApp:* ' + d.tel + (d.cidade ? '\n*Cidade:* ' + d.cidade : '')
+      + '\n*Encontro de empreendedores:* ' + (d.emp || '')
+      + '\n\nSegue o comprovante do pagamento de R$ 50,00 👇';
+    $('enviar').href = 'https://api.whatsapp.com/send?phone=' + WHATS + '&text=' + encodeURIComponent(msg);
+  };
+  $('f').addEventListener('input', montar);
+  $('f').addEventListener('change', montar);
+  $('f').addEventListener('submit', e => e.preventDefault());
+  // link comum: o visualizador do Claude só deixa abrir outro site por <a href>, não por script
+  $('enviar').addEventListener('click', async e => {
+    montar();
+    const d = dados();
+    if (d.nome.length < 3 || d.tel.replace(/\D/g, '').length < 10 || !d.emp) {
+      e.preventDefault();
+      $('erro').textContent = 'Preencha nome, WhatsApp com DDD e a resposta sobre o encontro de empreendedores.';
+      return;
+    }
+    $('erro').textContent = '';
+    if (!PLANILHA || window.top !== window) return; // dentro do Claude: segue só pelo WhatsApp
+    e.preventDefault();
+    if (enviando) return;
+    enviando = true;
+    e.target.textContent = 'Registrando inscrição...';
+    const zap = e.target.href;
+    // grava na Planilha Google; se falhar ou demorar, a inscrição ainda chega pelo WhatsApp
+    await Promise.race([
+      fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(d) }).catch(() => {}),
+      new Promise(r => setTimeout(r, 4000))
+    ]);
+    location.href = zap;
+  });
+  montar();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
