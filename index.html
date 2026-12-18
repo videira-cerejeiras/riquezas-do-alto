@@ -33,6 +33,12 @@
   #pix { display:block; font-weight:bold; font-size:16px; color:#fff; overflow-wrap:anywhere; }
   button.sec { margin-top:10px; padding:10px; font-size:15px; background:transparent; border:2px solid var(--laranja); color:var(--creme); }
   .erro { color:#ffb199; font-size:13px; min-height:1em; margin-top:8px; }
+  .contagem { margin:0 0 20px; }
+  .contagem p { margin:0 0 8px; font-size:14px; font-weight:bold; }
+  .relogio { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:360px; }
+  .relogio div { background:rgba(0,0,0,.25); border:1px solid rgba(224,102,58,.6); border-radius:8px; padding:8px 4px; text-align:center; }
+  .relogio b { display:block; font-family:"Playfair Display", Georgia, serif; font-size:28px; line-height:1.1; color:#fff; font-variant-numeric:tabular-nums; }
+  .relogio span { font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
 </style>
 </head>
 <body>
@@ -41,6 +47,15 @@
   <div class="card">
     <h1>Faça sua inscrição</h1>
     <p class="sub">Seminário Riquezas do Alto · 7 e 8 de janeiro · R$ 50,00</p>
+    <div class="contagem" id="contagem" hidden>
+      <p id="contagemTitulo">Faltam para o seminário:</p>
+      <div class="relogio" id="relogio" role="timer" aria-label="Tempo até o início do seminário">
+        <div><b id="cd-d">0</b><span>dias</span></div>
+        <div><b id="cd-h">00</b><span>horas</span></div>
+        <div><b id="cd-m">00</b><span>min</span></div>
+        <div><b id="cd-s">00</b><span>seg</span></div>
+      </div>
+    </div>
     <ul>
       <li><b>Quinta (07/01), 19h</b> – início do seminário</li>
       <li><b>Sexta (08/01), 9h às 11h45</b> – encontro para empreendedores e quem deseja empreender</li>
@@ -86,7 +101,33 @@
 </main>
 <script>
 {
-  const WHATS = '5569993956311';
+   // Contagem até quinta, 07/01/2027, 19h no horário de Rondônia (UTC-4)
+{
+  const INICIO = Date.parse('2027-01-07T19:00:00-04:00');
+  const FIM = Date.parse('2027-01-08T23:00:00-04:00');
+  const caixa = document.getElementById('contagem');
+  const pad = n => String(n).padStart(2, '0');
+  const tic = () => {
+    const agora = Date.now(), falta = INICIO - agora;
+    if (falta <= 0) {
+      document.getElementById('relogio').remove();
+      document.getElementById('contagemTitulo').textContent = agora < FIM
+        ? 'O seminário já começou! Nos vemos no Prédio da Igreja Videira de Cerejeiras.'
+        : 'O seminário foi encerrado. Obrigado a todos que participaram!';
+      clearInterval(timer);
+      return;
+    }
+    const seg = Math.floor(falta / 1000);
+    document.getElementById('cd-d').textContent = Math.floor(seg / 86400);
+    document.getElementById('cd-h').textContent = pad(Math.floor(seg % 86400 / 3600));
+    document.getElementById('cd-m').textContent = pad(Math.floor(seg % 3600 / 60));
+    document.getElementById('cd-s').textContent = pad(seg % 60);
+  };
+  const timer = setInterval(tic, 1000);
+  tic();
+  caixa.hidden = false;
+}
+const WHATS = '5569993956311';
   const PLANILHA = 'https://script.google.com/macros/s/AKfycbzO9iyyZsINlR1_4TKvyGtUFxS3HsZWpQXaN5yduAwEFnPiCL9LOfRYuqpuN2tUPHP6Dw/exec'; // App da Web do Google Apps Script (planilha-google/Codigo.gs)
   let enviando = false;
   const $ = id => document.getElementById(id);
