@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ingresso | Seminário Riquezas do Alto</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Playfair+Display:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root { --verde:#173d33; --verde2:#0f2b24; --laranja:#e0663a; --creme:#efe7d6; color-scheme:dark; }
+  * { box-sizing:border-box; min-width:0; }
+  body { margin:0; min-height:100vh; font:17px/1.5 Barlow, Arial, sans-serif; color:var(--creme);
+    background:radial-gradient(ellipse at 30% 20%, #1f5244 0%, var(--verde2) 60%) fixed var(--verde2);
+    display:grid; place-items:center; padding:24px 16px; }
+  .ingresso { width:100%; max-width:380px; background:var(--verde); border-radius:16px; overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.5); text-align:center; }
+  .topo { padding:22px 20px 16px; border-bottom:2px dashed rgba(239,231,214,.35); }
+  .rot { color:var(--laranja); font-weight:700; font-size:14px; margin:0; }
+  h1 { font-family:"Playfair Display", Georgia, serif; font-weight:800; font-size:32px; line-height:1.05; margin:6px 0 8px; }
+  .info { font-size:15px; margin:0; }
+  .qr { background:#fff; margin:20px auto 12px; padding:14px; border-radius:10px; width:max-content; }
+  .qr img, .qr canvas { display:block; width:220px; height:220px; }
+  .codigo { font-size:26px; font-weight:700; letter-spacing:.06em; color:#fff; margin:0 0 4px; }
+  .dica { font-size:14px; opacity:.85; margin:0 20px 22px; }
+  .erro { padding:28px 20px; }
+</style>
+</head>
+<body>
+<main class="ingresso">
+  <div class="topo">
+    <p class="rot">Ingresso · inscrição confirmada</p>
+    <h1>Seminário Riquezas do Alto</h1>
+    <p class="info">7 e 8 de janeiro · Prédio da Igreja Videira de Cerejeiras</p>
+  </div>
+  <div id="corpo">
+    <div class="qr" id="qr" role="img" aria-label="QR Code do ingresso"></div>
+    <p class="codigo" id="codigo"></p>
+    <p class="dica">Mostre este QR Code na entrada. Pode tirar um print desta tela.</p>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+  const codigo = decodeURIComponent(location.hash.slice(1)).trim().toUpperCase();
+  const corpo = document.getElementById('corpo');
+  // o código vem do link: só aceita o formato que a planilha gera
+  if (!/^RA-[0-9A-F]{8}$/.test(codigo)) {
+    corpo.className = 'erro';
+    corpo.textContent = 'Ingresso não encontrado. Confira se o link chegou completo no WhatsApp.';
+  } else {
+    document.getElementById('codigo').textContent = codigo;
+    if (window.QRCode) new QRCode(document.getElementById('qr'), { text: codigo, width: 220, height: 220,
+      colorDark: '#0f2b24', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    else document.getElementById('qr').remove(); // sem o QR, o código escrito ainda vale na entrada
+  }
+}
+</script>
+</body>
+</html>
